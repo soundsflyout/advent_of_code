@@ -3,7 +3,7 @@
 using MLStyle
 matrix_form(txt_file::String)::Matrix{Int} = (x->Int(x=='#')).(reduce(hcat, (collect.(readlines(txt_file)))))
 
-forest = matrix_form("day3.txt")
+forest = matrix_form("data/day3.txt")
 
 # %%
 function count_forest(forest::Matrix{Int})::Int
@@ -22,7 +22,7 @@ end
 display(count_forest(forest))
 
 # %%
-diag_test = matrix_form("day3test2.txt")
+diag_test = matrix_form("data/day3test2.txt")
 display(diag_test)
 display(transpose(diag_test))
 
