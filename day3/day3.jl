@@ -16,10 +16,10 @@ function count_forest(forest::Matrix{Int})::Int
 
     count_forest_at(i,j) = @match (i,j) begin
         if forest[i,j] == 0 end => 0
-        _ => sum([forest[k+(i∸j), k+(j∸i)]*forest[i, k+(j∸i)]*forest[k+(i∸j), j] for k ∈ 1:(min(i,j)-1)])
+        _ => sum(forest[k+(i∸j), k+(j∸i)]*forest[i, k+(j∸i)]*forest[k+(i∸j), j] for k ∈ 1:(min(i,j)-1))
     end
 
-    sum([count_forest_at(i,j) for i ∈ 2:ydim, j ∈ 2:xdim])
+    sum(count_forest_at(i,j) for i ∈ 2:ydim, j ∈ 2:xdim)
 end
 
 # %%
@@ -50,7 +50,7 @@ function count_forest_diag(forest)
         sum([Int(is_square(x,y)) for x ∈ 1:(i-1), y ∈ 1:(j-1)])
     end
 
-    count_forest(forest)+sum([count_diag_forest_at(i,j) for i ∈ 2:ydim, j ∈ 2:xdim])
+    count_forest(forest)+sum(count_diag_forest_at(i,j) for i ∈ 2:ydim, j ∈ 2:xdim)
 end
 
 # %% 
