@@ -1,64 +1,59 @@
-# Advent of Code Day 4 Part 1
-# This is effectively a brute-force solution
+# Advent of Code Day 4 
+# Part 1
 # %%
 using MLStyle
 
 # %%
-function get_codes(txt_file::String)::Vector{String}
-    abs_path = joinpath(@__DIR__, "data", txt_file)
-    raw_data = readlines(abs_path)
-    max_length = maximum(length(x) for x ∈ raw_data)
-    [x*"?"^(max_length-length(x)) for x ∈ raw_data]
-end
+get_codes(txt_file::String)::Vector{String} = 
+    readlines(joinpath(@__DIR__, "data", txt_file))
 
 barcodes = get_codes("day4.txt")
 
-# %% 
-letters = split("roygbv", "")
-max_length = maximum([length(x) for x ∈ barcodes])
 
-function kleene_star(letters, m)
-    append_letters(output)::Vector{String} = [x*l for x ∈ output for l ∈ letters]
-    output = letters
-    for _ in 2:m
-        output = [letters; append_letters(output)]
-    end
-    output
+# %%
+≍(str1, str2) = 
+    all(str1[k] == '?' || str2[k] == '?' || str2[k] == str1[k] 
+    for k ∈ eachindex(str2))
+
+function ∨(str1, str2) 
+    join(
+        @match (str1[k], str2[k]) begin
+            if str1[k] == '?' end => str2[k]
+            _ => str1[k]
+        end  
+    for k ∈ eachindex(str1))
 end
+    
 
-# %%
-letters_star = kleene_star(letters, max_length)
-
-
-# %%
-possible_codes = Dict{String, String}()
-for ch in letters_star
-    possible_codes[ch] = ch^(max_length ÷ length(ch))*first(ch, max_length % length(ch))
-end
-
-
-# %%
-barcode_length = Dict{String, Int}()
-
-for (key, val) ∈ possible_codes
-    if val ∈ keys(barcode_length)
-        barcode_length[val] = min(barcode_length[val], length(key))
-    else
-        barcode_length[val] = length(key)
-    end
-end
-
-# %%
-for k ∈ 1:max_length
-    for (key, val) ∈ barcode_length
-        curr = key[1:k-1]*"?"*key[k+1:end]
-        if curr ∈ keys(barcode_length)
-            barcode_length[curr] = min(barcode_length[curr], val)
-        else
-            barcode_length[curr] = val
+function find_min_code(input)
+    for k ∈ eachindex(input)
+        steps = length(input) ÷ k
+        remainder = length(input) % k
+        substring = first(input, k)
+        is_valid = true
+        for i ∈ 1:steps-1
+            curr_input = input[k*i+1:k*(i+1)]
+            if substring ≍ curr_input
+                substring = substring ∨ curr_input
+            else
+                is_valid = false
+                break
+            end
+        end
+        if is_valid && first(substring, remainder) ≍ input[steps*k+1: end]
+            return k
         end
     end
 end
+
+println("Sum of barcode lengths: $(sum(find_min_code.(barcodes)))")
+
+# Part 2
+
 # %%
-sum(barcode_length[x] for x in barcodes)
+get_code(txt_file) = join∘readlines(joinpath(@__DIR__, "data", txt_file))
+barcode = get_code("day4.txt")
+
+# %%
+println("Joined barcode length: $(find_min_code(barcode))")
 
